@@ -1,7 +1,7 @@
 CC = g++
 CFLAGS = -Wall -O2
 
-Files = AMKClone.cpp Helpers/io_helper.cpp
+Files = AMKClone.cpp HELPERS/io_helper.cpp ECU/ecu_driver.cpp INVRT/invrt_driver.cpp
 OUTPUT = AMKClone
 
 run: clean build
