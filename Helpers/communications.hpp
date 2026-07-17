@@ -50,3 +50,4 @@ struct AMK_ActualValues_t{
     short AMK_TempInverter;
     short AMK_ErrorInfo;
 } AMK_ActualValues; 
+

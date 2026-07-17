@@ -1,7 +1,6 @@
 #include "communications.hpp"
 
 
-
 unsigned short AMK_Control_Struct_2_AMK_Control(AMK_Control_Struct_t control_2_convert){
     unsigned short control_word = 0;
 
