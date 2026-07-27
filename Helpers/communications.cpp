@@ -1,5 +1,9 @@
 #include "communications.hpp"
 
+AMK_Control_Struct_t AMK_Control_Struct;
+AMK_SetPoints_t AMK_SetPoints;
+AMK_Status_Struct_t AMK_Status_Struct;
+AMK_ActualValues_t AMK_ActualValues;
 
 unsigned short AMK_Control_Struct_2_AMK_Control(AMK_Control_Struct_t control_2_convert){
     unsigned short control_word = 0;

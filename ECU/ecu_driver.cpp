@@ -11,6 +11,7 @@ int ecu_main_loop(){
         return 1;
     }
 
+    /*
     while (true){
         std::string msg = ReceiveOne(socket);
         if (!msg.empty()) {
@@ -22,8 +23,10 @@ int ecu_main_loop(){
 
         std::this_thread::sleep_for(std::chrono::milliseconds(500));
     }
+    */
 
 
+    
 
     close(socket);
     return 0;

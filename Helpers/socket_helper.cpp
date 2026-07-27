@@ -86,3 +86,8 @@ bool BroadcastMessage(int sock, const std::string& message) {
     }
     return true;
 }
+
+template <typename T>
+bool sendPacket(int sock, Datagram<T> datagram){
+    return true;
+}
