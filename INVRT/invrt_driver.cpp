@@ -4,20 +4,26 @@
 int invrt_main_loop(){
     print("INVRT DRIVER Started");
 
-    int socket = CreateBroadcastSocket();
+   int socket = CreateBroadcastSocket();
     if (socket < 0) {
-        std::cerr << "[INVRT] failed to create socket, thread exiting"
-                   << std::endl;
+        print("[INVRT] failed to create socket, thread exiting");
         return 1;
     }
 
+
     while (true){
-        std::string msg = ReceiveOne(socket);
+        /*std::string msg = ReceiveOne(socket);
         if (!msg.empty()) {
-            std::cout << "[INVRT received] " << msg << std::endl;
+            std::cout << "\r[INVRT received] " << msg << std::endl;
+
+            if (msg == "SHUTDOWN"){
+                print("INVRT SHUTTING DOWN");
+                break;
+            }
         }
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        std::this_thread::sleep_for(std::chrono::milliseconds(COMMCYCLE));
+        */    
     }
     
 

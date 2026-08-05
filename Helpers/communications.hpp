@@ -1,4 +1,5 @@
 #include <cmath>
+
 // Struct for AMK Control Word
 struct AMK_Control_Struct_t{
     bool AMK_bReserve_1[8];

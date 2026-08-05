@@ -3,4 +3,7 @@
 
 #include <thread>
 
+extern int COMMCYCLE;
+
 int ecu_main_loop();
+
