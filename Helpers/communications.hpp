@@ -1,3 +1,4 @@
+#pragma once
 #include <cmath>
 
 // Struct for AMK Control Word
@@ -18,8 +19,8 @@ unsigned short AMK_Control_Struct_2_AMK_Control(AMK_Control_Struct_t control_2_c
 struct AMK_SetPoints_t{             
     unsigned short AMK_Control;
     short AMK_TargetVelocity;
-    short TorqueLimitPositiv;
-    short TorqueLimitNegative;
+    short AMK_TorqueLimitPositive;
+    short AMK_TorqueLimitNegative;
 };
 extern AMK_SetPoints_t AMK_SetPoints;
 
@@ -44,7 +45,8 @@ unsigned short AMK_Status_Struct_2_AMK_Status(AMK_Status_Struct_t status_2_conve
 struct AMK_ActualValues_t{             
     unsigned short AMK_Status;
     short AMK_ActualVelocity;
-    short AMK_TempInverter;
+    // TEMPERATURE IS A FUTURE ADDITION.
+    //short AMK_TempInverter;
     short AMK_ErrorInfo;
 };
 extern AMK_ActualValues_t AMK_ActualValues;

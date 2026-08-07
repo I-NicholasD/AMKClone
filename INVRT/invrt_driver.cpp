@@ -11,22 +11,35 @@ int invrt_main_loop(){
     }
 
 
-    while (true){
-        /*std::string msg = ReceiveOne(socket);
-        if (!msg.empty()) {
-            std::cout << "\r[INVRT received] " << msg << std::endl;
+    int clock = 0;
+    while (g_running.load()){
+        
+        if (clock == COMMCYCLE){
 
-            if (msg == "SHUTDOWN"){
-                print("INVRT SHUTTING DOWN");
-                break;
+            /*
+            std::string msg = ReceiveOne(socket);
+            if (!msg.empty()) {
+                std::cout << "\r[INVRT received] " << msg << std::endl;
+
+                if (msg == "SHUTDOWN"){
+                    print("INVRT SHUTTING DOWN");
+                    break;
+                }
             }
-        }
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(COMMCYCLE));
-        */    
+            */
+
+            clock = 0;
+        }
+        else{
+            clock += 1;
+        }
+        
+    
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
     
-
+    print("INVRT Shutting Down");
     close(socket);
     return 0;
 }

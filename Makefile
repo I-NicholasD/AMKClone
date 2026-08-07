@@ -1,7 +1,7 @@
 CC = g++
 CFLAGS = -Wall -O2 -std=c++17
 
-Files = AMKClone.cpp HELPERS/io_helper.cpp HELPERS/communications.cpp HELPERS/socket_helper.cpp ECU/ecu_driver.cpp INVRT/invrt_driver.cpp
+Files = AMKClone.cpp HELPERS/io_helper.cpp HELPERS/communications.cpp HELPERS/socket_helper.cpp ECU/ecu_driver.cpp ECU/control.cpp INVRT/invrt_driver.cpp
 OUTPUT = AMKClone
 
 GUIFILES = GUI/test.py
