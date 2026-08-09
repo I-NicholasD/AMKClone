@@ -14,4 +14,4 @@ struct Inverter_object_t{
 };
 
 int invrt_main_loop();
-
+int update_status(Inverter_object_t* INVRT_OBJ, unsigned short AMK_Control);

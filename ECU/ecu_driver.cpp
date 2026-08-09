@@ -23,7 +23,7 @@ int ecu_main_loop(){
         ECU_Object.local_inputs = gui_inputs.load();
         
         
-        if (clock >= ECU_Object.COMMCYCLE && ECU_Object.local_inputs.RTD == 1){
+        if (clock >= ECU_Object.COMMCYCLE){
 
             //Recieve Packets
             bool latest_packet = false;
@@ -34,6 +34,7 @@ int ecu_main_loop(){
             if (latest_packet){
                 // Check if Address is correct then actually read values, otherwise drop.
                 if (toRecv.CAN_Address == ECU_Object.CAN_Address){
+
                     ECU_Object.ActualValues = toRecv.payload;
                 }
             }
@@ -46,7 +47,11 @@ int ecu_main_loop(){
             toSend.CAN_Address = CAN_Address;
             toSend.payload = ECU_Object.SetPoints;
 
-
+        
+            std::cout << "Control: " << toSend.payload.AMK_Control 
+            << " (binary: " << std::bitset<16>(toSend.payload.AMK_Control) << ")" 
+            << std::endl;
+                    
             // Send
             if (sendPacket(socket, toSend) == false){
                 std::cerr << "ECU sendto INVRTER failed: " << std::strerror(errno) << std::endl;

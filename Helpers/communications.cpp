@@ -1,9 +1,8 @@
 #include "communications.hpp"
 
-AMK_Control_Struct_t AMK_Control_Struct;
-AMK_SetPoints_t AMK_SetPoints;
-AMK_Status_Struct_t AMK_Status_Struct;
-AMK_ActualValues_t AMK_ActualValues;
+unsigned short swap16(unsigned short value) {
+    return (value >> 8) | (value << 8);
+}
 
 unsigned short AMK_Control_Struct_2_AMK_Control(AMK_Control_Struct_t control_2_convert){
     unsigned short control_word = 0;
@@ -24,7 +23,22 @@ unsigned short AMK_Control_Struct_2_AMK_Control(AMK_Control_Struct_t control_2_c
         control_word += static_cast<int>(std::pow(2, 11));
     }
 
+    control_word = swap16(control_word);
+
     return control_word;
+}
+
+AMK_Control_Struct_t AMK_Control_2_AMK_Control_Struct(unsigned short short_2_convert){
+    AMK_Control_Struct_t new_struct{};
+
+    short_2_convert = swap16(short_2_convert);
+
+    new_struct.AMK_bInverterOn = (short_2_convert & static_cast<int>(std::pow(2, 8)))  != 0;
+    new_struct.AMK_bDcOn       = (short_2_convert & static_cast<int>(std::pow(2, 9)))  != 0;
+    new_struct.AMK_bEnable     = (short_2_convert & static_cast<int>(std::pow(2, 10))) != 0;
+    new_struct.AMK_bErrorReset = (short_2_convert & static_cast<int>(std::pow(2, 11))) != 0;
+
+    return new_struct;
 }
 
 
@@ -63,5 +77,24 @@ unsigned short AMK_Status_Struct_2_AMK_Status(AMK_Status_Struct_t status_2_conve
         status_word += static_cast<int>(std::pow(2, 15));
     }
 
+    status_word = swap16(status_word);
+
     return status_word;
+}
+
+AMK_Status_Struct_t AMK_Status_2_AMK_Status_Struct(unsigned short short_2_convert){
+    AMK_Status_Struct_t new_struct{};
+
+    short_2_convert = swap16(short_2_convert);
+
+    new_struct.AMK_bSystemReady    = (short_2_convert & static_cast<int>(std::pow(2, 8)))  != 0;
+    new_struct.AMK_bError          = (short_2_convert & static_cast<int>(std::pow(2, 9)))  != 0;
+    new_struct.AMK_bWarn           = (short_2_convert & static_cast<int>(std::pow(2, 10))) != 0;
+    new_struct.AMK_bQuitDcOn       = (short_2_convert & static_cast<int>(std::pow(2, 11))) != 0;
+    new_struct.AMK_bDcOn           = (short_2_convert & static_cast<int>(std::pow(2, 12))) != 0;
+    new_struct.AMK_bQuitInverterOn = (short_2_convert & static_cast<int>(std::pow(2, 13))) != 0;
+    new_struct.AMK_bInverterOn     = (short_2_convert & static_cast<int>(std::pow(2, 14))) != 0;
+    new_struct.AMK_bDerating       = (short_2_convert & static_cast<int>(std::pow(2, 15))) != 0;
+
+    return new_struct;
 }

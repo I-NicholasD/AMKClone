@@ -15,6 +15,9 @@ extern AMK_Control_Struct_t AMK_Control_Struct;
 // Function to convert AMK Control struct to unsigned short (2 bytes)
 unsigned short AMK_Control_Struct_2_AMK_Control(AMK_Control_Struct_t control_2_convert);
 
+// Function to convert unsigned short to AMK_Control
+AMK_Control_Struct_t AMK_Control_2_AMK_Control_Struct(unsigned short short_2_convert);
+
 // Struct for Setpoints data telegram
 struct AMK_SetPoints_t{             
     unsigned short AMK_Control;
@@ -41,6 +44,9 @@ extern AMK_Status_Struct_t AMK_Status_Struct;
 // Function to convert AMK Status struct to unsigned short (2 bytes)
 unsigned short AMK_Status_Struct_2_AMK_Status(AMK_Status_Struct_t status_2_convert);
 
+// Function to convert an unsigned short to an AMK Status 
+AMK_Status_Struct_t AMK_Status_2_AMK_Status_Struct(unsigned short short_2_convert);
+
 // Struct for modified AMK values data telegram
 struct AMK_ActualValues_t{             
     unsigned short AMK_Status;
@@ -51,3 +57,5 @@ struct AMK_ActualValues_t{
     short Reserve;
 };
 extern AMK_ActualValues_t AMK_ActualValues;
+
+unsigned short swap16(unsigned short value);
