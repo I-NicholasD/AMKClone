@@ -10,30 +10,47 @@ int ecu_main_loop(){
         return 1;
     }
     
-    USER_INPUT_STRUCT_t local_inputs;
-    AMK_SetPoints_t PacketToSend;
+    ECU_object_t ECU_Object{};
+    ECU_Object.CAN_Address = 0x242;
+    ECU_Object.COMMCYCLE = 1000;
+    Datagram_t<AMK_SetPoints_t> toSend{}; 
+    Datagram_t<AMK_ActualValues_t> toRecv{}; 
     
     int clock = 0;
-    while (g_running.load()){
+    while (gui_running.load()){
 
         // Refresh INPUTS
-        local_inputs = INPUTS.load();
+        ECU_Object.local_inputs = gui_inputs.load();
         
         
-        if (clock >= COMMCYCLE && local_inputs.RTD == 1){
-            
-            /*
-            std::string msg = ReceiveOne(socket);
-            if (!msg.empty()) {
-                std::cout << "[ECU received] " << msg << std::endl;
+        if (clock >= ECU_Object.COMMCYCLE && ECU_Object.local_inputs.RTD == 1){
+
+            //Recieve Packets
+            bool latest_packet = false;
+            while (recvPacket(socket, toRecv)) {
+                latest_packet = true;
             }
 
-            std::string out = " Test ";
-            BroadcastMessage(socket, out);
-            */
+            if (latest_packet){
+                // Check if Address is correct then actually read values, otherwise drop.
+                if (toRecv.CAN_Address == ECU_Object.CAN_Address){
+                    ECU_Object.ActualValues = toRecv.payload;
+                }
+            }
 
-            PacketToSend = control(local_inputs);
+            // Process
+            ECU_Object.SetPoints = control(ECU_Object.local_inputs);
 
+            // Create Packet
+            unsigned int CAN_Address = 0x183;
+            toSend.CAN_Address = CAN_Address;
+            toSend.payload = ECU_Object.SetPoints;
+
+
+            // Send
+            if (sendPacket(socket, toSend) == false){
+                std::cerr << "ECU sendto INVRTER failed: " << std::strerror(errno) << std::endl;
+            }
 
             clock = 0;
             

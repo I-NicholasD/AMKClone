@@ -1,7 +1,7 @@
 #include "AMKClone.hpp"
 using namespace std;
-std::atomic<bool> g_running{true};
-std::atomic<USER_INPUT_STRUCT_t> INPUTS; 
+std::atomic<bool> gui_running{true};
+std::atomic<USER_INPUT_STRUCT_t> gui_inputs{}; 
 
 
 int launch_python(FILE*& pipe){
@@ -22,8 +22,6 @@ int main() {
   // Creating ECU Thread
   thread ecu(ecu_main_loop);
 
-
-
   FILE* pipe;
   if (launch_python(pipe) == 0) {
       char buffer[256];
@@ -35,7 +33,7 @@ int main() {
         token = strtok(nullptr, ",");
         new_inputs.Throttle = atoi(token);
 
-        INPUTS.store(new_inputs);  
+        gui_inputs.store(new_inputs);  
 
         //std::cout << "RTD: " << INPUTS.RTD << ", Throttle: " << INPUTS.Throttle << "\n";
       }
@@ -43,7 +41,7 @@ int main() {
   }
 
   // GUI closed
-  g_running.store(false); 
+  gui_running.store(false); 
 
   // Wait for Threads
   if (ecu.joinable()){

@@ -39,7 +39,6 @@ int CreateBroadcastSocket() {
         return -1;
     }
 
-    // --- NEW BLOCK STARTS HERE ---
     in_addr local_interface{};
     inet_pton(AF_INET, "127.0.0.1", &local_interface);
     if (setsockopt(sock, IPPROTO_IP, IP_MULTICAST_IF, &local_interface, sizeof(local_interface)) < 0) {
@@ -47,47 +46,18 @@ int CreateBroadcastSocket() {
         close(sock);
         return -1;
     }
-    // --- NEW BLOCK ENDS HERE ---
 
     unsigned char loopback_enable = 1;
     setsockopt(sock, IPPROTO_IP, IP_MULTICAST_LOOP, &loopback_enable,
                sizeof(loopback_enable));
 
-    timeval tv{};
-    tv.tv_sec = 0;
-    tv.tv_usec = 200000;
-    setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+    // Non-blocking: recvfrom returns immediately with EWOULDBLOCK/EAGAIN if no data is waiting
+    int flags = fcntl(sock, F_GETFL, 0);
+    if (flags < 0 || fcntl(sock, F_SETFL, flags | O_NONBLOCK) < 0) {
+        std::cerr << "fcntl(O_NONBLOCK) failed: " << std::strerror(errno) << std::endl;
+        close(sock);
+        return -1;
+    }
 
     return sock;
-}
-
-std::string ReceiveOne(int sock) {
-    char buffer[4096];
-    sockaddr_in sender{};
-    socklen_t sender_len = sizeof(sender);
-
-    ssize_t n = recvfrom(sock, buffer, sizeof(buffer), 0,
-                          reinterpret_cast<sockaddr*>(&sender), &sender_len);
-    if (n < 0) return "";
-    return std::string(buffer, static_cast<size_t>(n));
-}
-
-bool BroadcastMessage(int sock, const std::string& message) {
-    sockaddr_in dest{};
-    dest.sin_family = AF_INET;
-    dest.sin_port = htons(kBroadcastPort);
-    inet_pton(AF_INET, kMulticastGroup, &dest.sin_addr);
-
-    ssize_t sent = sendto(sock, message.data(), message.size(), 0,
-                           reinterpret_cast<sockaddr*>(&dest), sizeof(dest));
-    if (sent < 0) {
-        std::cerr << "sendto() failed: " << std::strerror(errno) << std::endl;
-        return false;
-    }
-    return true;
-}
-
-template <typename T>
-bool sendPacket(int sock, Datagram<T> datagram){
-    return true;
 }

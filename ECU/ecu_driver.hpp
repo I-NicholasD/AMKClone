@@ -7,9 +7,16 @@
 #include <thread>
 #include <atomic>
 
-extern int COMMCYCLE;
-extern std::atomic<bool> g_running; 
-extern std::atomic<USER_INPUT_STRUCT_t> INPUTS; 
+extern std::atomic<bool> gui_running; 
+extern std::atomic<USER_INPUT_STRUCT_t> gui_inputs; 
+
+struct ECU_object_t{
+    int CAN_Address;
+    int COMMCYCLE;
+    AMK_SetPoints_t SetPoints;
+    AMK_ActualValues_t ActualValues;
+    USER_INPUT_STRUCT_t local_inputs;
+};
 
 int ecu_main_loop();
 

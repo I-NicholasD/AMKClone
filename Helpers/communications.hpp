@@ -48,5 +48,6 @@ struct AMK_ActualValues_t{
     // TEMPERATURE IS A FUTURE ADDITION.
     //short AMK_TempInverter;
     short AMK_ErrorInfo;
+    short Reserve;
 };
 extern AMK_ActualValues_t AMK_ActualValues;

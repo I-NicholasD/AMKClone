@@ -4,9 +4,14 @@
 #include <thread>
 #include <atomic>
 
-extern int COMMCYCLE;
-extern std::atomic<bool> g_running; 
+extern std::atomic<bool> gui_running; 
+
+struct Inverter_object_t{
+    int CAN_Address;
+    int COMMCYCLE;
+    AMK_SetPoints_t SetPoints;
+    AMK_ActualValues_t ActualValues;
+};
 
 int invrt_main_loop();
-
 
