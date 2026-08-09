@@ -1,6 +1,6 @@
 #include "communications.hpp"
 
-unsigned short swap16(unsigned short value) {
+unsigned short SwapEndianness(unsigned short value) {
     return (value >> 8) | (value << 8);
 }
 
@@ -23,7 +23,7 @@ unsigned short AMK_Control_Struct_2_AMK_Control(AMK_Control_Struct_t control_2_c
         control_word += static_cast<int>(std::pow(2, 11));
     }
 
-    control_word = swap16(control_word);
+    control_word = SwapEndianness(control_word);
 
     return control_word;
 }
@@ -31,7 +31,7 @@ unsigned short AMK_Control_Struct_2_AMK_Control(AMK_Control_Struct_t control_2_c
 AMK_Control_Struct_t AMK_Control_2_AMK_Control_Struct(unsigned short short_2_convert){
     AMK_Control_Struct_t new_struct{};
 
-    short_2_convert = swap16(short_2_convert);
+    short_2_convert = SwapEndianness(short_2_convert);
 
     new_struct.AMK_bInverterOn = (short_2_convert & static_cast<int>(std::pow(2, 8)))  != 0;
     new_struct.AMK_bDcOn       = (short_2_convert & static_cast<int>(std::pow(2, 9)))  != 0;
@@ -77,7 +77,7 @@ unsigned short AMK_Status_Struct_2_AMK_Status(AMK_Status_Struct_t status_2_conve
         status_word += static_cast<int>(std::pow(2, 15));
     }
 
-    status_word = swap16(status_word);
+    status_word = SwapEndianness(status_word);
 
     return status_word;
 }
@@ -85,7 +85,7 @@ unsigned short AMK_Status_Struct_2_AMK_Status(AMK_Status_Struct_t status_2_conve
 AMK_Status_Struct_t AMK_Status_2_AMK_Status_Struct(unsigned short short_2_convert){
     AMK_Status_Struct_t new_struct{};
 
-    short_2_convert = swap16(short_2_convert);
+    short_2_convert = SwapEndianness(short_2_convert);
 
     new_struct.AMK_bSystemReady    = (short_2_convert & static_cast<int>(std::pow(2, 8)))  != 0;
     new_struct.AMK_bError          = (short_2_convert & static_cast<int>(std::pow(2, 9)))  != 0;

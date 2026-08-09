@@ -1,23 +1,12 @@
 #include "invrt_driver.hpp"
 
 
-int update_status(Inverter_object_t* INVRT_OBJ, unsigned short AMK_Control){
+void update_status(Inverter_object_t* INVRT_OBJ, unsigned short AMK_Control){
+    
     // Take Integer and Deconstruct into a structure
     AMK_Control_Struct_t value = AMK_Control_2_AMK_Control_Struct(AMK_Control);
 
-    AMK_Status_Struct_t status_temp{};
-
-    //Reset values already there 
-    unsigned int error_bit = INVRT_OBJ->ActualValues.AMK_Status & static_cast<int>(std::pow(2, 9));
-    if (error_bit){
-        status_temp.AMK_bError = 1;
-    }
-
-    // kinda useless atm but still here
-    unsigned int warn_bit = INVRT_OBJ->ActualValues.AMK_Status & static_cast<int>(std::pow(2, 10));
-    if (warn_bit){
-        status_temp.AMK_bWarn = 1;
-    }
+    AMK_Status_Struct_t status_temp = AMK_Status_2_AMK_Status_Struct(INVRT_OBJ->ActualValues.AMK_Status);
 
     status_temp.AMK_bSystemReady = 1;
 
@@ -45,8 +34,6 @@ int update_status(Inverter_object_t* INVRT_OBJ, unsigned short AMK_Control){
     }
 
     INVRT_OBJ->ActualValues.AMK_Status = AMK_Status_Struct_2_AMK_Status(status_temp);
-
-    return 0; 
 }
 
 
@@ -75,7 +62,22 @@ int invrt_main_loop(){
 
             // Recieve Data Packet
             bool latest_packet = false;
-            while (recvPacket(socket, toRecv)) {
+            while (true) {
+                RecvResult result = recvPacket(socket, toRecv);
+
+                if (result == RecvResult::NoData) {
+                    break;
+                }
+
+                if (result == RecvResult::Error) {
+                    print("ERROR IN PACKET RECEIVED");
+                    AMK_Status_Struct_t status = AMK_Status_2_AMK_Status_Struct(INVRT_OBJ.ActualValues.AMK_Status);
+                    status.AMK_bError = 1;
+                    status.AMK_bWarn = 1;
+                    INVRT_OBJ.ActualValues.AMK_Status = AMK_Status_Struct_2_AMK_Status(status);
+                    INVRT_OBJ.ActualValues.AMK_ErrorInfo = 0x101;
+                    continue;  
+                }
                 latest_packet = true;
             }
 
@@ -87,21 +89,30 @@ int invrt_main_loop(){
                     INVRT_OBJ.SetPoints = toRecv.payload;
                 }
             }
-            // Process
+
             // Update Status
 
-            if (update_status(&INVRT_OBJ,INVRT_OBJ.SetPoints.AMK_Control) == 1){
-                print("ERROR IN STATUS");
-            }
+            update_status(&INVRT_OBJ,INVRT_OBJ.SetPoints.AMK_Control);
 
             std::cout << "Status: " << INVRT_OBJ.ActualValues.AMK_Status
             << " (binary: " << std::bitset<16>(INVRT_OBJ.ActualValues.AMK_Status) << ")" 
             << std::endl;
-            // Update Actual Values
 
+            // Process / Do actual Behaviour
+            if (INVRT_OBJ.ActualValues.AMK_Status == 121){
+                print("MOTOR ENERGISED");
+            }
+            else{
+                print("MOTOR NOT ENERGISED");
 
-            // Send back DataPacket
+                AMK_Status_Struct_t status = AMK_Status_2_AMK_Status_Struct(INVRT_OBJ.ActualValues.AMK_Status);
+                status.AMK_bError = 1;
+                status.AMK_bWarn = 1;
+                INVRT_OBJ.ActualValues.AMK_Status = AMK_Status_Struct_2_AMK_Status(status);
+                INVRT_OBJ.ActualValues.AMK_ErrorInfo = 0x102;
+            }
 
+  
             // Create Packet
             unsigned int CAN_Address = 0x242;
             toSend.CAN_Address = CAN_Address;

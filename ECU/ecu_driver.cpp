@@ -27,7 +27,16 @@ int ecu_main_loop(){
 
             //Recieve Packets
             bool latest_packet = false;
-            while (recvPacket(socket, toRecv)) {
+            while (true) {
+                RecvResult result = recvPacket(socket, toRecv);
+
+                if (result == RecvResult::NoData) {
+                    break;
+                }
+                if (result == RecvResult::Error) {
+                    print("ERROR IN PACKET RECEIVED");
+                    continue;
+                }
                 latest_packet = true;
             }
 

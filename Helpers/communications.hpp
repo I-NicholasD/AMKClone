@@ -1,6 +1,8 @@
 #pragma once
 #include <cmath>
 
+unsigned short SwapEndianness(unsigned short value);
+
 // Struct for AMK Control Word
 struct AMK_Control_Struct_t{
     bool AMK_bReserve_1[8];
@@ -58,4 +60,3 @@ struct AMK_ActualValues_t{
 };
 extern AMK_ActualValues_t AMK_ActualValues;
 
-unsigned short swap16(unsigned short value);

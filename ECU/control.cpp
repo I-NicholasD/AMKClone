@@ -11,7 +11,7 @@ AMK_SetPoints_t control(USER_INPUT_STRUCT_t inputs){
     Startup_control.AMK_bInverterOn = 1;
     Startup_control.AMK_bDcOn = 1;
     Startup_control.AMK_bEnable = 1;
-    Startup_control.AMK_bErrorReset = 0;
+    Startup_control.AMK_bErrorReset = 1;
 
     unsigned short control_struct_converted = AMK_Control_Struct_2_AMK_Control(Startup_control);
     short TargetVelocity = 12000;
@@ -24,8 +24,6 @@ AMK_SetPoints_t control(USER_INPUT_STRUCT_t inputs){
         TorqueLimitPositive = 0;
         TorqueLimitNegative = 0;
     }
-
-    
     
     AMK_SetPoints_t SetPointsPacket;
     SetPointsPacket.AMK_Control = control_struct_converted;

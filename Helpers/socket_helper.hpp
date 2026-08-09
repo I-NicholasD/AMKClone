@@ -42,8 +42,10 @@ bool sendPacket(int sock, Datagram_t<T>& datagram) {
     return true;
 }
 
+enum class RecvResult { Ok, NoData, Error };
+
 template <typename T>
-bool recvPacket(int sock, Datagram_t<T>& datagram) {
+RecvResult recvPacket(int sock, Datagram_t<T>& datagram) {
 
     sockaddr_in src{};
     socklen_t srcLen = sizeof(src);
@@ -52,12 +54,17 @@ bool recvPacket(int sock, Datagram_t<T>& datagram) {
 
     if (received < 0) {
         if (errno == EWOULDBLOCK || errno == EAGAIN) {
-            return false;
+            return RecvResult::NoData;
         }
-
-        std::cerr << "Recieving Packet failed: " << std::strerror(errno) << std::endl;
-        return false;
+        std::cerr << "recvfrom() failed: " << std::strerror(errno) << std::endl;
+        return RecvResult::Error;
     }
 
-    return true;
+    if (static_cast<size_t>(received) != sizeof(datagram)) {
+        std::cerr << "recvfrom() got unexpected size: " << received
+                   << " bytes, expected " << sizeof(datagram) << std::endl;
+        return RecvResult::Error;
+    }
+
+    return RecvResult::Ok;
 }
