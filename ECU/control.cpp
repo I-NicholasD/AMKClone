@@ -8,7 +8,7 @@ Given is an example of a semi-functioning control function.
 
 #include "control.hpp"
 
-AMK_SetPoints_t control(USER_INPUT_STRUCT_t inputs){
+AMK_SetPoints_t control(user_input_t inputs){
     
     // Create a control struct for the AMK_control word
     AMK_Control_Struct_t Startup_control;

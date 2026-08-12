@@ -7,7 +7,7 @@ using namespace std;
 
 // Define Atomics to read from GUI
 extern atomic<bool> gui_running; 
-extern atomic<USER_INPUT_STRUCT_t> gui_inputs; 
+extern atomic<user_input_t> gui_inputs; 
 extern atomic<AMK_ActualValues_t> gui_display; 
 
 /**
@@ -23,7 +23,7 @@ struct ECU_object_t{
     // Object holder for the values of the inverter
     AMK_ActualValues_t actual_values;
     // Object holder for the values of the GUI inputs
-    USER_INPUT_STRUCT_t local_inputs;
+    user_input_t local_inputs;
 };
 
 /**

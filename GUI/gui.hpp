@@ -1,7 +1,12 @@
 #pragma once
 #include "../HELPERS/communications.hpp"
 
-struct USER_INPUT_STRUCT_t{
+/**
+ * @brief Struct for storing the inputs of the 
+ */
+struct user_input_t{
+    // Ready to Drive (essentially start communicating with the inverter)
     bool RTD;
+    // The thro
     int Throttle;
 };

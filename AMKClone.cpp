@@ -1,5 +1,8 @@
 /*
 AMKClone - Main script for the AMKClone Project.
+Written and Designed by: Nicholas Davies - 2026 Chief Engineer
+Help for control system: Vinh Phuc (Peter) Truong, Performance engineer.
+
 Purpose: Launch and Managed Threads for ECU, INVERTER and the GUI.
 */
 
@@ -7,7 +10,7 @@ Purpose: Launch and Managed Threads for ECU, INVERTER and the GUI.
 
 // Global objects - used for gui. Atomics for parallel thread access.
 atomic<bool> gui_running{true};
-atomic<USER_INPUT_STRUCT_t> gui_inputs{}; 
+atomic<user_input_t> gui_inputs{}; 
 atomic<AMK_ActualValues_t> gui_display{}; 
 const char* FIFO_PATH = "/tmp/gui_display_fifo";
 FILE* gui = nullptr; 
@@ -92,7 +95,7 @@ int main() {
         while (fgets(buffer, sizeof(buffer), gui) != nullptr) {
             char* token = strtok(buffer, ",");
 
-            USER_INPUT_STRUCT_t inputs;
+            user_input_t inputs;
             inputs.RTD = (atoi(token) != 0);
             token = strtok(nullptr, ",");
             inputs.Throttle = atoi(token);
