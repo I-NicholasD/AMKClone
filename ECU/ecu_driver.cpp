@@ -43,8 +43,16 @@ int ecu_main_loop(){
             if (latest_packet){
                 // Check if Address is correct then actually read values, otherwise drop.
                 if (toRecv.CAN_Address == ECU_Object.CAN_Address){
-
                     ECU_Object.ActualValues = toRecv.payload;
+
+                    // give to gui
+                    gui_display.store(ECU_Object.ActualValues);
+
+                    std::cout << "\nRECIEVED VALUES " << std::endl;
+                    std::cout << "Status: " << ECU_Object.ActualValues.AMK_Status << " (binary: " << std::bitset<16>(ECU_Object.ActualValues.AMK_Status) << ")" << std::endl;
+                    std::cout << "AMK_ActualVelocity: " <<  ECU_Object.ActualValues.AMK_ActualVelocity << std::endl;
+                    std::cout << "AMK_ErrorInfo: " << ECU_Object.ActualValues.AMK_ErrorInfo << " (0x" << std::hex << ECU_Object.ActualValues.AMK_ErrorInfo << std::dec << ")" << std::endl;
+                    std::cout << "" << std::endl;
                 }
             }
 
@@ -56,10 +64,11 @@ int ecu_main_loop(){
             toSend.CAN_Address = CAN_Address;
             toSend.payload = ECU_Object.SetPoints;
 
-        
+            /*
             std::cout << "Control: " << toSend.payload.AMK_Control 
             << " (binary: " << std::bitset<16>(toSend.payload.AMK_Control) << ")" 
             << std::endl;
+            */
                     
             // Send
             if (sendPacket(socket, toSend) == false){

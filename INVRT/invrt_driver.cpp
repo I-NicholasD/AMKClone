@@ -1,42 +1,5 @@
 #include "invrt_driver.hpp"
 
-
-void update_status(Inverter_object_t* INVRT_OBJ, unsigned short AMK_Control){
-    
-    // Take Integer and Deconstruct into a structure
-    AMK_Control_Struct_t value = AMK_Control_2_AMK_Control_Struct(AMK_Control);
-
-    AMK_Status_Struct_t status_temp = AMK_Status_2_AMK_Status_Struct(INVRT_OBJ->ActualValues.AMK_Status);
-
-    status_temp.AMK_bSystemReady = 1;
-
-    if (status_temp.AMK_bSystemReady == 1 && value.AMK_bDcOn == 1){
-        status_temp.AMK_bDcOn = 1;
-        status_temp.AMK_bQuitDcOn = 1;
-    }
-    else{
-        status_temp.AMK_bDcOn = 0;
-        status_temp.AMK_bQuitDcOn = 0;
-    }
-
-    if (status_temp.AMK_bQuitDcOn == 1 && value.AMK_bEnable == 1 && value.AMK_bInverterOn == 1){
-        status_temp.AMK_bInverterOn = 1;
-        status_temp.AMK_bQuitInverterOn = 1;
-    }
-    else{
-        status_temp.AMK_bInverterOn = 0;
-        status_temp.AMK_bQuitInverterOn = 0;
-    }
-
-    if (value.AMK_bErrorReset == 1){
-        status_temp.AMK_bError = 0;
-        status_temp.AMK_bWarn = 0;
-    }
-
-    INVRT_OBJ->ActualValues.AMK_Status = AMK_Status_Struct_2_AMK_Status(status_temp);
-}
-
-
 // Thread Representing the main driving loop of the Inverter - AMK Motion FSAE RACING KIT Inverter 
 int invrt_main_loop(){
     print("INVRT DRIVER Started");
@@ -91,16 +54,18 @@ int invrt_main_loop(){
             }
 
             // Update Status
-
             update_status(&INVRT_OBJ,INVRT_OBJ.SetPoints.AMK_Control);
 
+            /*
             std::cout << "Status: " << INVRT_OBJ.ActualValues.AMK_Status
             << " (binary: " << std::bitset<16>(INVRT_OBJ.ActualValues.AMK_Status) << ")" 
             << std::endl;
+            */
 
             // Process / Do actual Behaviour
             if (INVRT_OBJ.ActualValues.AMK_Status == 121){
                 print("MOTOR ENERGISED");
+                INVRT_OBJ.ActualValues.AMK_ActualVelocity = calculate_rpm(&INVRT_OBJ);
             }
             else{
                 print("MOTOR NOT ENERGISED");
