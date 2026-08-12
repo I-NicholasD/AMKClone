@@ -14,7 +14,7 @@ int ecu_main_loop(){
     // Create a socket to communicate with the inverter.
     int socket = CreateBroadcastSocket();
     if (socket < 0) {
-        std::cerr << "ECU failed to create socket, thread exiting" << std::strerror(errno) << std::endl;
+        cerr << "ECU failed to create socket, thread exiting" << strerror(errno) << endl;
         return 1;
     }
     
@@ -36,7 +36,7 @@ int ecu_main_loop(){
                     break;
                 }
                 if (result == recv_result_e::Error) {
-                    std::cerr << "ECU erorr in datagram recieved" << std::strerror(errno) << std::endl;
+                    cerr << "ECU erorr in datagram recieved" << strerror(errno) << endl;
                     continue;
                 }
                 latest_packet = true;
@@ -62,7 +62,7 @@ int ecu_main_loop(){
 
             // Send the control packet to the inverter
             if (send_packet(socket, sending_datagram) == false){
-                std::cerr << "ECU sendto INVRTER failed: " << std::strerror(errno) << std::endl;
+                cerr << "ECU sendto INVRTER failed: " << strerror(errno) << endl;
             }
 
         }
@@ -71,7 +71,7 @@ int ecu_main_loop(){
         } 
 
         // sleep for a millisecond
-        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        this_thread::sleep_for(chrono::milliseconds(1));
     }
 
     // close the socket if the gui is closed

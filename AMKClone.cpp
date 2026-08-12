@@ -4,12 +4,11 @@ Purpose: Launch and Managed Threads for ECU, INVERTER and the GUI.
 */
 
 #include "AMKClone.hpp"
-using namespace std; 
 
 // Global objects - used for gui. Atomics for parallel thread access.
-std::atomic<bool> gui_running{true};
-std::atomic<USER_INPUT_STRUCT_t> gui_inputs{}; 
-std::atomic<AMK_ActualValues_t> gui_display{}; 
+atomic<bool> gui_running{true};
+atomic<USER_INPUT_STRUCT_t> gui_inputs{}; 
+atomic<AMK_ActualValues_t> gui_display{}; 
 const char* FIFO_PATH = "/tmp/gui_display_fifo";
 FILE* gui = nullptr; 
 
@@ -18,7 +17,7 @@ void display_update() {
     // Open pipe
     int fd = open(FIFO_PATH, O_WRONLY);
     if (fd < 0) {
-        std::cerr << "Failed to open FIFO for writing\n";
+        cerr << "Failed to open FIFO for writing" << endl;
         return;
     }
 
@@ -39,7 +38,7 @@ void display_update() {
             break; 
         }
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        this_thread::sleep_for(chrono::milliseconds(50));
     }
 
     // Close pipe 
@@ -61,7 +60,7 @@ int launch_python() {
 
     gui = popen("python -u GUI/gui.py", "r");
     if (!gui) {
-        std::cerr << "Failed to launch Python script\n";
+        cerr << "Failed to launch Python script" << endl;
         return 1;
     }
     return 0;
@@ -74,7 +73,7 @@ int launch_python() {
 int main() {
 
     // Handle Shutdown if terminal is cause of shutdown
-    std::signal(SIGINT, handle_shutdown);
+    signal(SIGINT, handle_shutdown);
 
     // Creating Inverter Thread
     thread invrt(invrt_main_loop);

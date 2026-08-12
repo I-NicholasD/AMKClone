@@ -6,6 +6,8 @@
 #include "GUI/gui.hpp"
 #include "common.hpp"
 
+using namespace std; 
+
 /**
  * @brief Function to write values recieved from the inverter thread to the GUI.
  * @return None

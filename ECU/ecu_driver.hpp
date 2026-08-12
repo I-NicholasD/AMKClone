@@ -4,16 +4,18 @@
 #include "../common.hpp"
 #include "control.hpp"
 
+using namespace std;
+
 // Define Atomics to read from GUI
-extern std::atomic<bool> gui_running; 
-extern std::atomic<USER_INPUT_STRUCT_t> gui_inputs; 
-extern std::atomic<AMK_ActualValues_t> gui_display; 
+extern atomic<bool> gui_running; 
+extern atomic<USER_INPUT_STRUCT_t> gui_inputs; 
+extern atomic<AMK_ActualValues_t> gui_display; 
 
 /**
  * @brief Structure Represents the ECU Object.
  */
 struct ECU_object_t{
-    // Address of the Object that it recognises
+    // Address of the Object that it recognises as itself
     int can_address;
     // Cycle that it sends on - 50ms.
     int comm_cycle;
@@ -24,9 +26,6 @@ struct ECU_object_t{
     // Object holder for the values of the GUI inputs
     USER_INPUT_STRUCT_t local_inputs;
 };
-
-
-
 
 /**
  * @brief Thread Representing the main driving loop of the ECU - MoTec M130. Reading and Sending to the inverter.
