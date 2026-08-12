@@ -1,32 +1,33 @@
 
+
+/*
+AMKClone - Control script for the AMKClone Project.
+Purpose: For applicants to create a datagram based off the throttle inputs and datasheets. 
+Given is an example of a semi-functioning control function.
+*/
+
 #include "control.hpp"
 
-
-// EXAMPLE Control logic, 
-// AUTO START will auto do the correct instant startup
-// STATIC Target Velocity and STATIC POSITIVEs and NEGATIVES, DOES NOT USE INPUTS 
 AMK_SetPoints_t control(USER_INPUT_STRUCT_t inputs){
     
+    // Create a control struct for the AMK_control word
     AMK_Control_Struct_t Startup_control;
+
+    // Example Method of the bits needing to be set
     Startup_control.AMK_bInverterOn = 1;
     Startup_control.AMK_bDcOn = 1;
     Startup_control.AMK_bEnable = 1;
-    Startup_control.AMK_bErrorReset = 1;
+    Startup_control.AMK_bErrorReset = 0;
 
+    // Convert Struct to a short so that matches the real life bits
     unsigned short control_struct_converted = AMK_Control_Struct_2_AMK_Control(Startup_control);
+    
+    // Set an example target velocity and torque limit values
     short TargetVelocity = 12000;
-
-    constexpr float MIN_TORQUE_LIMIT = 0.0f;    // torque limit at zero throttle
-    constexpr float MAX_TORQUE_LIMIT = 21.0f;  // torque limit at full throttle - adjust to your real max
-    constexpr float THROTTLE_MAX = 100.0f; // confirm this matches your actual input range
-    float throttle_clamped = std::clamp(static_cast<float>(inputs.Throttle), 0.0f, THROTTLE_MAX);
-    float torque_limit_f = MIN_TORQUE_LIMIT + (MAX_TORQUE_LIMIT - MIN_TORQUE_LIMIT) * (throttle_clamped / THROTTLE_MAX);
-
-    short TorqueLimitPositive = static_cast<short>(torque_limit_f);
-    //short TorqueLimitPositive = 10;
-   // short TorqueLimitPositive = 10;
+    short TorqueLimitPositive = 10;
     short TorqueLimitNegative = 10;
 
+    // If RTD is 0 just automatically set values to 0 
     if (inputs.RTD == 0){
         control_struct_converted = 0;
         TargetVelocity = 0;
@@ -34,12 +35,13 @@ AMK_SetPoints_t control(USER_INPUT_STRUCT_t inputs){
         TorqueLimitNegative = 0;
     }
     
+    // Create a Setpoints packet to combine all this information
     AMK_SetPoints_t SetPointsPacket;
     SetPointsPacket.AMK_Control = control_struct_converted;
     SetPointsPacket.AMK_TargetVelocity = TargetVelocity;
     SetPointsPacket.AMK_TorqueLimitNegative = TorqueLimitNegative;
     SetPointsPacket.AMK_TorqueLimitPositive = TorqueLimitPositive;
-    
-    std::cout << "RTD: " << inputs.RTD << ", Throttle: " << inputs.Throttle << "\n";
+
+    // Return the datagram for ECU to send to Inverter.
     return SetPointsPacket;
 }

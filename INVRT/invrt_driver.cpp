@@ -25,13 +25,13 @@ int invrt_main_loop(){
             // Recieve Data Packet
             bool latest_packet = false;
             while (true) {
-                RecvResult result = recvPacket(socket, toRecv);
+                recv_result_e result = recv_packet(socket, toRecv);
 
-                if (result == RecvResult::NoData) {
+                if (result == recv_result_e::NoData) {
                     break;
                 }
 
-                if (result == RecvResult::Error) {
+                if (result == recv_result_e::Error) {
                     print("ERROR IN PACKET RECEIVED");
                     AMK_Status_Struct_t status = AMK_Status_2_AMK_Status_Struct(INVRT_OBJ.ActualValues.AMK_Status);
                     status.AMK_bError = 1;
@@ -47,7 +47,7 @@ int invrt_main_loop(){
             // Check if useful / create status values
             if (latest_packet){
                 // Check if Address is correct then actually read values, otherwise drop.
-                if (toRecv.CAN_Address == INVRT_OBJ.CAN_Address){
+                if (toRecv.can_address == INVRT_OBJ.CAN_Address){
                     INVRT_OBJ.SetPoints = toRecv.payload;
                 }
             }
@@ -69,11 +69,11 @@ int invrt_main_loop(){
   
             // Create Packet
             unsigned int CAN_Address = 0x242;
-            toSend.CAN_Address = CAN_Address;
+            toSend.can_address = CAN_Address;
             toSend.payload = INVRT_OBJ.ActualValues;
 
             // Send
-            if (sendPacket(socket, toSend) == false){
+            if (send_packet(socket, toSend) == false){
                 std::cerr << "INVERTER sendto ECU failed: " << std::strerror(errno) << std::endl;
             }
 

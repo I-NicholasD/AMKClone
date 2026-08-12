@@ -1,41 +1,42 @@
 #include "ecu_driver.hpp"
 
-// Thread Representing the main driving loop of the ECU - MoTec M130
 int ecu_main_loop(){
-    print("ECU Driver Started");
 
+    // Create ECU Object and set parameters
+    ECU_object_t ecu_object{};
+    ecu_object.can_address = 0x242;
+    ecu_object.comm_cycle = 50;
+
+    // Create objects for sending and recieving a datagram
+    Datagram_t<AMK_SetPoints_t> sending_datagram{}; 
+    Datagram_t<AMK_ActualValues_t> recv_datagram{}; 
+
+    // Create a socket to communicate with the inverter.
     int socket = CreateBroadcastSocket();
     if (socket < 0) {
-        print("[ECU] failed to create socket, thread exiting");
+        std::cerr << "ECU failed to create socket, thread exiting" << std::strerror(errno) << std::endl;
         return 1;
     }
-    
-    ECU_object_t ECU_Object{};
-    ECU_Object.CAN_Address = 0x242;
-    ECU_Object.COMMCYCLE = 50;
-    
-    Datagram_t<AMK_SetPoints_t> toSend{}; 
-    Datagram_t<AMK_ActualValues_t> toRecv{}; 
     
     int clock = 0;
     while (gui_running.load()){
 
-        // Refresh INPUTS
-        ECU_Object.local_inputs = gui_inputs.load();
+        // refresh inputs from gui.
+        ecu_object.local_inputs = gui_inputs.load();
         
-        
-        if (clock >= ECU_Object.COMMCYCLE){
+        // if 50 ms, then act
+        if (clock >= ecu_object.comm_cycle){
 
-            //Recieve Packets
+            //recieve any datagram from the inverter - keep refreshing so that it logs the newest datagram that arrived.
             bool latest_packet = false;
             while (true) {
-                RecvResult result = recvPacket(socket, toRecv);
+                recv_result_e result = recv_packet(socket, recv_datagram);
 
-                if (result == RecvResult::NoData) {
+                if (result == recv_result_e::NoData) {
                     break;
                 }
-                if (result == RecvResult::Error) {
-                    print("ERROR IN PACKET RECEIVED");
+                if (result == recv_result_e::Error) {
+                    std::cerr << "ECU erorr in datagram recieved" << std::strerror(errno) << std::endl;
                     continue;
                 }
                 latest_packet = true;
@@ -43,50 +44,37 @@ int ecu_main_loop(){
 
             if (latest_packet){
                 // Check if Address is correct then actually read values, otherwise drop.
-                if (toRecv.CAN_Address == ECU_Object.CAN_Address){
-                    ECU_Object.ActualValues = toRecv.payload;
+                if (recv_datagram.can_address == ecu_object.can_address){
+                    ecu_object.actual_values = recv_datagram.payload;
 
                     // give to gui
-                    gui_display.store(ECU_Object.ActualValues);
-
-                    std::cout << "\nRECIEVED VALUES " << std::endl;
-                    std::cout << "Status: " << ECU_Object.ActualValues.AMK_Status << " (binary: " << std::bitset<16>(ECU_Object.ActualValues.AMK_Status) << ")" << std::endl;
-                    std::cout << "AMK_ActualVelocity: " <<  ECU_Object.ActualValues.AMK_ActualVelocity << std::endl;
-                    std::cout << "AMK_ErrorInfo: " << ECU_Object.ActualValues.AMK_ErrorInfo << " (0x" << std::hex << ECU_Object.ActualValues.AMK_ErrorInfo << std::dec << ")" << std::endl;
-                    std::cout << "" << std::endl;
+                    gui_display.store(ecu_object.actual_values);
                 }
             }
 
-            // Process
-            ECU_Object.SetPoints = control(ECU_Object.local_inputs);
+            // Process using control structure
+            ecu_object.set_points = control(ecu_object.local_inputs);
 
-            // Create Packet
-            unsigned int CAN_Address = 0x183;
-            toSend.CAN_Address = CAN_Address;
-            toSend.payload = ECU_Object.SetPoints;
+            // Create datagram to send to the inverter
+            unsigned int can_address = 0x183;
+            sending_datagram.can_address = can_address;
+            sending_datagram.payload = ecu_object.set_points;
 
-            /*
-            std::cout << "Control: " << toSend.payload.AMK_Control 
-            << " (binary: " << std::bitset<16>(toSend.payload.AMK_Control) << ")" 
-            << std::endl;
-            */
-                    
-            // Send
-            if (sendPacket(socket, toSend) == false){
+            // Send the control packet to the inverter
+            if (send_packet(socket, sending_datagram) == false){
                 std::cerr << "ECU sendto INVRTER failed: " << std::strerror(errno) << std::endl;
             }
 
-            clock = 0;
-            
         }
         else{
             clock +=1;
         } 
 
+        // sleep for a millisecond
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
-    
-    print("ECU Shutting Down");
+
+    // close the socket if the gui is closed
     close(socket);
     return 0;
 }

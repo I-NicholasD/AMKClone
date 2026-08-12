@@ -19,14 +19,14 @@ constexpr const char* kMulticastGroup = "239.255.0.1";
 template <typename T>
 struct Datagram_t{
     static_assert(sizeof(T) == 8, "Payload must be an 8-byte AMK telegram, either SetPoints or ActualValues");
-    unsigned int CAN_Address;
+    unsigned int can_address;
     T payload;
 };
 
 int CreateBroadcastSocket();
 
 template <typename T>
-bool sendPacket(int sock, Datagram_t<T>& datagram) {
+bool send_packet(int sock, Datagram_t<T>& datagram) {
 
     sockaddr_in dest{};
     dest.sin_family = AF_INET;
@@ -42,10 +42,10 @@ bool sendPacket(int sock, Datagram_t<T>& datagram) {
     return true;
 }
 
-enum class RecvResult { Ok, NoData, Error };
+enum class recv_result_e { Ok, NoData, Error };
 
 template <typename T>
-RecvResult recvPacket(int sock, Datagram_t<T>& datagram) {
+recv_result_e recv_packet(int sock, Datagram_t<T>& datagram) {
 
     sockaddr_in src{};
     socklen_t srcLen = sizeof(src);
@@ -54,17 +54,17 @@ RecvResult recvPacket(int sock, Datagram_t<T>& datagram) {
 
     if (received < 0) {
         if (errno == EWOULDBLOCK || errno == EAGAIN) {
-            return RecvResult::NoData;
+            return recv_result_e::NoData;
         }
         std::cerr << "recvfrom() failed: " << std::strerror(errno) << std::endl;
-        return RecvResult::Error;
+        return recv_result_e::Error;
     }
 
     if (static_cast<size_t>(received) != sizeof(datagram)) {
         std::cerr << "recvfrom() got unexpected size: " << received
                    << " bytes, expected " << sizeof(datagram) << std::endl;
-        return RecvResult::Error;
+        return recv_result_e::Error;
     }
 
-    return RecvResult::Ok;
+    return recv_result_e::Ok;
 }
