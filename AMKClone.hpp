@@ -13,3 +13,8 @@
 #include <atomic>
 #include <sys/stat.h>
 #include <fcntl.h>
+#include <csignal>
+
+void handle_sigint(int);
+int launch_python(FILE*& pipe);
+void display_writer_loop();

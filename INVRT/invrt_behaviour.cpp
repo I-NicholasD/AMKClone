@@ -37,40 +37,77 @@ void update_status(Inverter_object_t* INVRT_OBJ, unsigned short AMK_Control){
 }
 
 
-// Formula created with help OF Vinh Phuc (PETER) Truong, Performance Junior.
+// MADE WITH SOME HELP FROM Vinh Phuc (PETER) TRUONG, Performance Member
 short calculate_rpm(Inverter_object_t* INVRT_OBJ){
-    short rpm = 0;
 
-    /*
+    float max_torque = 21;
+    float TorqueLimitPositive = INVRT_OBJ->SetPoints.AMK_TorqueLimitPositive;
+    float TorqueLimitNegative = INVRT_OBJ->SetPoints.AMK_TorqueLimitNegative;
 
-    // Calculate Torque Required to reached RPM;
-    int torque_calculated = 0;
-    int rated_torque = 9.8;
-    float motor_inertia = 2.74e-4;  
-    float motor_load = 0.00; 
-    float viscous_friction_coefficient = 0.00;
-    float f_PWM = 8000.0;
+    float rated_torque = 9.8;
+    short max_mechanical_RPM = 20000.0;
+    float J_motor = 2.74e-4;
+    float J_load = 0.0387;
+    float b = 0.002;
+    float T_load = 0.0;
+    float dt = 1.0e-3f;
 
-    float motor_total = motor_inertia + motor_load;
-    float  current_speed = INVRT_OBJ->ActualValues.AMK_ActualVelocity * (2.0 * std::numbers::pi / 60.0);
-    float T_motor = D * rated_torque; %available_torque;
-    float T_friction = viscous_friction_coefficient * current_speed;
+    float J_total = J_motor + J_load;
 
-    // Cap to within limits
-    int torque_limited = 0;
-    if (torque_calculated >= INVRT_OBJ->SetPoints.AMK_TorqueLimitPositive){
-        torque_limited = INVRT_OBJ->SetPoints.AMK_TorqueLimitPositive;
+    float RPM0 = INVRT_OBJ->actualVelocity;
+    float omega = RPM0 * (2.0f * std::numbers::pi_v<float> / 60.0f);
+
+    float TargetRPM = static_cast<float>(INVRT_OBJ->SetPoints.AMK_TargetVelocity);
+    float omega_target = TargetRPM * (2.0f * std::numbers::pi_v<float> / 60.0f);
+
+    // --- PI controller ---
+    constexpr float Kp = 0.0018f;
+    constexpr float Ki = 0.0008f;
+    float omega_error = omega_target - omega;
+
+    float T_motor_unclamped = Kp * omega_error + Ki * INVRT_OBJ->integral_error;
+
+    float torque_limit_pos = (TorqueLimitPositive / max_torque) * rated_torque;
+    float torque_limit_neg = (TorqueLimitNegative / max_torque) * rated_torque;
+
+    // Anti-windup: stop accumulating integral error while torque is saturated,
+    // otherwise integral_error keeps growing unboundedly while clamped and causes overshoot later
+    bool would_saturate_high = (T_motor_unclamped > torque_limit_pos);
+    bool would_saturate_low = (T_motor_unclamped < -torque_limit_neg);
+
+    // Only integrate if NOT saturating (true anti-windup: freeze, don't correct after the fact)
+    if (!would_saturate_high && !would_saturate_low){
+        INVRT_OBJ->integral_error += omega_error * dt;
     }
-    else if (torque_calculated <= INVRT_OBJ->SetPoints.AMK_TorqueLimitPositive){
-        torque_limited = INVRT_OBJ->SetPoints.AMK_TorqueLimitNegative;
+
+    // Limit integral's torque contribution to at most 50% of torque_limit_pos,
+    // leaving the rest of the torque budget for proportional response to react quickly
+    float max_integral_contribution = 0.30f * torque_limit_pos; // tightened from 0.5f
+    float integral_limit = max_integral_contribution / Ki;
+    if (INVRT_OBJ->integral_error > integral_limit) INVRT_OBJ->integral_error = integral_limit;
+    if (INVRT_OBJ->integral_error < -integral_limit) INVRT_OBJ->integral_error = -integral_limit;
+
+    float T_motor = Kp * omega_error + Ki * INVRT_OBJ->integral_error;
+    if (T_motor > torque_limit_pos) T_motor = torque_limit_pos;
+    if (T_motor < -torque_limit_neg) T_motor = -torque_limit_neg;
+
+    float T_friction = b * omega;
+    float T_net = T_motor - T_load - T_friction;
+
+    float alpha = (T_net / J_total);
+
+    float omega_next = omega + alpha * dt;
+
+    float RPM_next_f = omega_next * (60.0f / (2.0f * std::numbers::pi_v<float>));
+
+    if (RPM_next_f > max_mechanical_RPM){
+        RPM_next_f = max_mechanical_RPM;
     }
-    else{
-        torque_limited = torque_calculated;   
+    else if (RPM_next_f < 0){
+        RPM_next_f = 0;
     }
 
-    // Apply torque to get current RPM;
+    INVRT_OBJ->actualVelocity = RPM_next_f;
 
-    */
-
-    return rpm;
+    return static_cast<short>(RPM_next_f);
 }

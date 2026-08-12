@@ -12,7 +12,7 @@ int invrt_main_loop(){
 
     Inverter_object_t INVRT_OBJ{};
     INVRT_OBJ.CAN_Address = 0x183;
-    INVRT_OBJ.COMMCYCLE = 1000;
+    INVRT_OBJ.COMMCYCLE = 50;
 
     Datagram_t<AMK_SetPoints_t> toRecv{}; 
     Datagram_t<AMK_ActualValues_t> toSend{};
@@ -20,7 +20,6 @@ int invrt_main_loop(){
 
     int clock = 0;
     while (gui_running.load()){
-        
         if (clock >= INVRT_OBJ.COMMCYCLE){
 
             // Recieve Data Packet
@@ -56,18 +55,8 @@ int invrt_main_loop(){
             // Update Status
             update_status(&INVRT_OBJ,INVRT_OBJ.SetPoints.AMK_Control);
 
-            /*
-            std::cout << "Status: " << INVRT_OBJ.ActualValues.AMK_Status
-            << " (binary: " << std::bitset<16>(INVRT_OBJ.ActualValues.AMK_Status) << ")" 
-            << std::endl;
-            */
-
             // Process / Do actual Behaviour
-            if (INVRT_OBJ.ActualValues.AMK_Status == 121){
-                print("MOTOR ENERGISED");
-                INVRT_OBJ.ActualValues.AMK_ActualVelocity = calculate_rpm(&INVRT_OBJ);
-            }
-            else{
+            if (INVRT_OBJ.ActualValues.AMK_Status != 121){
                 print("MOTOR NOT ENERGISED");
 
                 AMK_Status_Struct_t status = AMK_Status_2_AMK_Status_Struct(INVRT_OBJ.ActualValues.AMK_Status);
@@ -93,7 +82,12 @@ int invrt_main_loop(){
         else{
             clock += 1;
         }
-        
+
+        if (INVRT_OBJ.ActualValues.AMK_Status != 121){
+            INVRT_OBJ.SetPoints.AMK_TorqueLimitPositive = 0;
+        }
+        INVRT_OBJ.ActualValues.AMK_ActualVelocity = calculate_rpm(&INVRT_OBJ);
+
     
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }

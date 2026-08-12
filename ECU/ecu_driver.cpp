@@ -12,7 +12,8 @@ int ecu_main_loop(){
     
     ECU_object_t ECU_Object{};
     ECU_Object.CAN_Address = 0x242;
-    ECU_Object.COMMCYCLE = 1000;
+    ECU_Object.COMMCYCLE = 50;
+    
     Datagram_t<AMK_SetPoints_t> toSend{}; 
     Datagram_t<AMK_ActualValues_t> toRecv{}; 
     
