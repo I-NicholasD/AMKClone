@@ -61,7 +61,7 @@ void handle_shutdown(int) {
 int launch_python() {
     mkfifo(FIFO_PATH, 0666);
 
-    gui = popen("python -u GUI/gui.py", "r");
+    gui = popen("python3 -u GUI/gui.py", "r");
     if (!gui) {
         cerr << "Failed to launch Python script" << endl;
         return 1;
