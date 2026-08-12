@@ -1,3 +1,6 @@
+/*
+Purpose: To drive the main loop of the inverter
+*/
 #include "invrt_driver.hpp"
 
 int invrt_main_loop(){

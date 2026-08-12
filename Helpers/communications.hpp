@@ -1,9 +1,16 @@
+#include "../common.hpp"
 #pragma once
-#include <cmath>
 
+/**
+ * @brief Function to inverse the endianness by byte (replicating what kinda occurs in the actual system due to AMK's reading)
+ * @param value - the short to by byte swapped.
+ * @return short that is a swapped
+ */
 unsigned short SwapEndianness(unsigned short value);
 
-// Struct for AMK Control Word
+/**
+ * @brief Struct for the AMK Control Word
+ */
 struct AMK_Control_Struct_t{
     bool AMK_bReserve_1[8];
     bool AMK_bInverterOn;
@@ -14,13 +21,23 @@ struct AMK_Control_Struct_t{
 };
 extern AMK_Control_Struct_t AMK_Control_Struct;
 
-// Function to convert AMK Control struct to unsigned short (2 bytes)
+/**
+ * @brief Function to convert AMK Control struct to unsigned short (2 bytes)
+ * @param control_2_convert a control struct to turn into a short
+ * @return short - the converted short
+ */
 unsigned short AMK_Control_Struct_2_AMK_Control(AMK_Control_Struct_t control_2_convert);
 
-// Function to convert unsigned short to AMK_Control
+/**
+ * @brief Function to convert  unsigned short (2 bytes) to an AMK Control struct
+ * @param short_2_convert a short to convert into a struct
+ * @return AMK_Control_Struct_t - the control struct that the short represents
+ */
 AMK_Control_Struct_t AMK_Control_2_AMK_Control_Struct(unsigned short short_2_convert);
 
-// Struct for Setpoints data telegram
+/**
+ * @brief Struct for the AMK Setpoints datagram
+ */
 struct AMK_SetPoints_t{             
     unsigned short AMK_Control;
     short AMK_TargetVelocity;
@@ -29,7 +46,9 @@ struct AMK_SetPoints_t{
 };
 extern AMK_SetPoints_t AMK_SetPoints;
 
-// Struct for AMK Status Word
+/**
+ * @brief Struct for the AMK Status Word
+ */
 struct AMK_Status_Struct_t{
     bool AMK_bReserve[8];
     bool AMK_bSystemReady;
@@ -43,13 +62,24 @@ struct AMK_Status_Struct_t{
 };
 extern AMK_Status_Struct_t AMK_Status_Struct;
 
-// Function to convert AMK Status struct to unsigned short (2 bytes)
+/**
+ * @brief Function to convert AMK status struct to unsigned short (2 bytes)
+ * @param status_2_convert a status struct to turn into a short
+ * @return short - the converted short
+ */
 unsigned short AMK_Status_Struct_2_AMK_Status(AMK_Status_Struct_t status_2_convert);
 
-// Function to convert an unsigned short to an AMK Status 
+
+/**
+ * @brief Function to convert unsigned short (2 bytes) to an AMK status struct
+ * @param short_2_convert a short to convert into a struct
+ * @return AMK_status_Struct_t - the control struct that the short represents
+ */
 AMK_Status_Struct_t AMK_Status_2_AMK_Status_Struct(unsigned short short_2_convert);
 
-// Struct for modified AMK values data telegram
+/**
+ * @brief Struct for the modified AMK actualvalues datagram
+ */
 struct AMK_ActualValues_t{             
     unsigned short AMK_Status;
     short AMK_ActualVelocity;

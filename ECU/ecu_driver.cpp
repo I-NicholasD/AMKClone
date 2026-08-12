@@ -1,3 +1,6 @@
+/*
+Purpose: To drive the main loop of the inverter and support recruit made control
+*/
 #include "ecu_driver.hpp"
 
 int ecu_main_loop(){

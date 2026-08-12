@@ -1,6 +1,11 @@
+/*
+Purpose: To enable socket communication
+*/
 #include "socket_helper.hpp"
 
 int CreateBroadcastSocket() {
+
+    // create socket for UDP multicast, allow for nonblocking and reusable.
     int sock = socket(AF_INET, SOCK_DGRAM, 0);
     if (sock < 0) {
         std::cerr << "socket() failed: " << std::strerror(errno) << std::endl;
@@ -9,17 +14,16 @@ int CreateBroadcastSocket() {
 
     int reuse = 1;
     setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse));
-#ifdef SO_REUSEPORT
-    setsockopt(sock, SOL_SOCKET, SO_REUSEPORT, &reuse, sizeof(reuse));
-#endif
-
+    #ifdef SO_REUSEPORT
+        setsockopt(sock, SOL_SOCKET, SO_REUSEPORT, &reuse, sizeof(reuse));
+    #endif
     sockaddr_in addr{};
     addr.sin_family = AF_INET;
     addr.sin_addr.s_addr = htonl(INADDR_ANY);
     addr.sin_port = htons(kBroadcastPort);
 
-    if (bind(sock, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) < 0) {
-        std::cerr << "bind() failed: " << std::strerror(errno) << std::endl;
+    if (::bind(sock, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) < 0) {
+        cerr << "bind() failed: " << strerror(errno) << endl;
         close(sock);
         return -1;
     }
@@ -51,7 +55,6 @@ int CreateBroadcastSocket() {
     setsockopt(sock, IPPROTO_IP, IP_MULTICAST_LOOP, &loopback_enable,
                sizeof(loopback_enable));
 
-    // Non-blocking: recvfrom returns immediately with EWOULDBLOCK/EAGAIN if no data is waiting
     int flags = fcntl(sock, F_GETFL, 0);
     if (flags < 0 || fcntl(sock, F_SETFL, flags | O_NONBLOCK) < 0) {
         std::cerr << "fcntl(O_NONBLOCK) failed: " << std::strerror(errno) << std::endl;

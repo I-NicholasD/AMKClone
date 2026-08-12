@@ -1,3 +1,6 @@
+/*
+Purpose: To hold all inverter behaviour
+*/
 #include "invrt_behaviour.hpp"
 
 void update_status(INVRT_object_t* invrt_object, unsigned short amk_control){

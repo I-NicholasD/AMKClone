@@ -1,6 +1,5 @@
 #pragma once
 
-
 // Standard Libraries
 #include <iostream>
 #include <vector>
@@ -13,3 +12,10 @@
 #include <fcntl.h>
 #include <csignal>
 #include <numbers>
+#include <cmath>
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
+#include <cstring>
+#include <cstdint>
