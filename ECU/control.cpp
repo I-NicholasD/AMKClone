@@ -23,7 +23,7 @@ AMK_SetPoints_t control(user_input_t inputs){
     unsigned short control_struct_converted = AMK_Control_Struct_2_AMK_Control(Startup_control);
     
     // Set an example target velocity and torque limit values
-    short TargetVelocity = 12000;
+    short TargetVelocity = 25000;
     short TorqueLimitPositive = 10;
     short TorqueLimitNegative = 10;
 
