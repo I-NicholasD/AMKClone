@@ -11,4 +11,4 @@ using namespace std;
  * @param inputs The throttle and rtd inputs given to the user
  * @return AMK_SetPoints_t Datagram for the ecu main loop to send.
  */
-AMK_SetPoints_t control(user_input_t inputs, AMK_ActualValues_t inverter_values);
+AMK_SetPoints_t control(user_input_t* inputs, AMK_ActualValues_t* inverter_values);

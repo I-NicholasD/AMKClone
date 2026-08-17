@@ -8,7 +8,7 @@ Given is an example of a semi-functioning control function.
 
 #include "control.hpp"
 
-AMK_SetPoints_t control(user_input_t inputs, AMK_ActualValues_t inverter_values){
+AMK_SetPoints_t control(user_input_t* inputs, AMK_ActualValues_t* inverter_values){
     
     // Create a control struct for the AMK_control word
     AMK_Control_Struct_t Startup_control;
@@ -28,7 +28,7 @@ AMK_SetPoints_t control(user_input_t inputs, AMK_ActualValues_t inverter_values)
     short TorqueLimitNegative = 10;
 
     // If RTD is 0 just automatically set values to 0 
-    if (inputs.RTD == 0){
+    if (inputs->RTD == 0){
         control_struct_converted = 0;
         TargetVelocity = 0;
         TorqueLimitPositive = 0;
