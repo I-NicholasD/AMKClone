@@ -56,7 +56,7 @@ int ecu_main_loop(){
             }
 
             // Process using control structure
-            ecu_object.set_points = control(ecu_object.local_inputs);
+            ecu_object.set_points = control(ecu_object.local_inputs, ecu_object.actual_values);
 
             // Create datagram to send to the inverter
             unsigned int can_address = 0x183;

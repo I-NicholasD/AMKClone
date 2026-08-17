@@ -9,7 +9,7 @@ Enjoy! I have learnt a lot writing this task and im sure you will as well.
 
 ## How To Run
 1. Simply download this codebase utilising a unix based system (mac and linux systems should be fine). If you are utilising a windows machine, I would recommend using WSL. 
-2. Navigate to the root folder, (I would recommedn utilsing VSCODE so that you can have both a terminal and a programming environment at the same time)
+2. Navigate to the root folder, (I would recommend utilsing VSCODE so that you can have both a terminal and a programming environment at the same time)
 3. In a terminal type "make". If correctly working it should pop up with a python Tkinter GUI for you to interact with.
 4. If there are any issues come by any drop-in session and ask for Nick or post on the Team's. He will try to help as best as he can.
 
